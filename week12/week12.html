@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>סיכום שבועי ד'1 - שבוע 12</title>
+  <meta name="week-label" content="כ״ט בנובמבר וחנוכה">
+  <!-- נפתח תמיד בתוך דף הבית, כדי שהניווט בין השבועות יופיע -->
+  <script>if (window.self === window.top) location.replace('../#week-12');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #f1f5f9;
+      font-family: 'Assistant', sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 20px 10px;
+      color: #1e293b;
+    }
+
+    .poster {
+      background: #ffffff;
+      width: 100%;
+      max-width: 760px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* כותרת עליונה */
+    .hero {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      text-align: center;
+      padding: 28px 18px;
+    }
+    .hero h1 {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    /* ---- קרוסלת תמונות ---- */
+    .gallery { padding: 18px 20px 6px; }
+    .gallery-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .gallery-head .ttl { font-size: 18px; font-weight: 800; color: #0f172a; }
+    .gallery-head .hint { font-size: 13.5px; font-weight: 600; color: #64748b; }
+
+    .stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.18);
+      touch-action: pan-y;
+      outline: none;
+    }
+    .stage:focus-visible { box-shadow: 0 0 0 3px #f59e0b; }
+    .track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+      will-change: transform;
+    }
+    .slide {
+      flex: 0 0 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide img {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    /* תמונה לאורך: כולה נראית, על רקע מטושטש של עצמה */
+    .slide.portrait::before {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      background: var(--bg) center / cover;
+      filter: blur(18px) brightness(0.65);
+    }
+    .slide.portrait img { object-fit: contain; }
+
+    .caption {
+      position: absolute;
+      z-index: 2;
+      inset: auto 0 0 0;
+      padding: 34px 16px 12px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0));
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      pointer-events: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .count {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.62);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      direction: ltr;
+      pointer-events: none;
+    }
+    .nav {
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      transition: background 0.15s, transform 0.15s;
+    }
+    .nav:hover { background: #ffffff; transform: translateY(-50%) scale(1.06); }
+    .nav:focus-visible, .thumb:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    .nav svg { width: 22px; height: 22px; }
+    .nav.prev { right: 10px; }
+    .nav.next { left: 10px; }
+
+    /* פס התקדמות של המעבר האוטומטי */
+    .progress {
+      position: absolute;
+      z-index: 3;
+      inset: auto 0 0 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: #38bdf8;
+      margin-right: 0;
+    }
+    .progress.run span { animation: fill var(--dur) linear forwards; }
+    @keyframes fill { from { width: 0; } to { width: 100%; } }
+
+    .thumbs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 2px 6px;
+      scrollbar-width: thin;
+    }
+    .thumb {
+      flex: 0 0 auto;
+      width: 84px;
+      height: 48px;
+      border: 0;
+      padding: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.55;
+      background: #e2e8f0;
+      transition: opacity 0.2s, box-shadow 0.2s;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb:hover { opacity: 0.85; }
+    .thumb[aria-current="true"] { opacity: 1; box-shadow: 0 0 0 3px #0284c7; }
+
+    /* גוף התוכן */
+    .content-flow {
+      padding: 12px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .intro-card {
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 16px 20px;
+      border: 1px solid #e2e8f0;
+      border-right: 5px solid #0284c7;
+      font-size: 17px;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    /* קוביות מידע */
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title.blue { color: #0284c7; }
+    .card-title.orange { color: #ea580c; }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bullet-list li {
+      font-size: 16px;
+      line-height: 1.55;
+      position: relative;
+      padding-right: 18px;
+      color: #334155;
+    }
+    .bullet-list li::before {
+      content: "•";
+      position: absolute;
+      right: 0;
+      font-weight: 800;
+      font-size: 18px;
+      color: #0284c7;
+    }
+    .card-title.orange + .bullet-list li::before {
+      color: #ea580c;
+    }
+    .bullet-list strong { color: #0f172a; }
+
+    .signature-card {
+      text-align: center;
+      padding: 16px;
+      background: #e0f2fe;
+      border-radius: 14px;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: #0369a1;
+      line-height: 1.6;
+    }
+
+    .sub-list {
+      list-style: none;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sub-list li {
+      font-size: 15.5px;
+      padding-right: 16px;
+      color: #475569;
+    }
+    .sub-list li::before {
+      content: "▪";
+      font-size: 14px;
+      color: #ea580c;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 26px; }
+      .gallery { padding: 12px 14px 4px; }
+      .nav { width: 36px; height: 36px; }
+      .nav svg { width: 19px; height: 19px; }
+      .caption { font-size: 14.5px; padding: 28px 12px 10px; }
+      .thumb { width: 72px; height: 41px; }
+      .content-flow { padding: 10px 14px 20px; }
+      .intro-card { font-size: 16.5px; }
+      .bullet-list li { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .track { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="poster">
+    <!-- כותרת ראשית -->
+    <div class="hero">
+      <h1>סיכום שבועי כיתה ד'1 🍩🚀✨</h1>
+    </div>
+
+    <!-- קרוסלת תמונות: החלקה, חצים, תמונות קטנות; לחיצה על תמונה פותחת אותה בגדול -->
+    <section class="gallery" aria-label="תמונות מהשבוע">
+      <div class="gallery-head">
+        <span class="ttl">📸 רגעים מהשבוע</span>
+        <span class="hint">החליקו או לחצו על תמונה להגדלה</span>
+      </div>
+
+      <div class="stage" id="stage" tabindex="0" aria-roledescription="קרוסלה" aria-label="גלריית תמונות">
+        <div class="track" id="track">
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="1.jpeg" alt="קבוצת תלמידים פותרת חידות על הדשא"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="2.jpeg" alt="תלמידים רוכנים מעל דפי החידות"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="3.jpeg" alt="תלמידים משחקים בתחנה עם כוסות על הדשא" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="4.jpeg" alt="תחנת באולינג בבקבוקים" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="5.jpeg" alt="תלמיד מסדר את בקבוקי הבאולינג" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="6.jpeg" alt="תלמידים בתחנת הבאולינג" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · פעילות בתחנות"><img src="7.jpeg" alt="תלמיד זורק כדור לעבר הבקבוקים" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="משחק בחצר"><img src="8.jpeg" alt="התלמידים משחקים בחצר" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · מפצחים את הקוד לתיבת האוצר!"><img src="9.jpeg" alt="תלמידים מנסים לפתוח את תיבת האוצר" loading="lazy"></div>
+          <div class="slide gallery-item" data-cap="חנוכה · מפצחים את הקוד לתיבת האוצר!"><img src="10.jpeg" alt="תלמידים מתגודדים סביב תיבת האוצר" loading="lazy"></div>
+        </div>
+        <div class="caption" id="caption"></div>
+        <div class="count" id="count"></div>
+        <!-- בדף מימין לשמאל: "הקודם" מימין ומצביע ימינה, "הבא" משמאל ומצביע שמאלה -->
+        <button class="nav prev" id="prev" aria-label="התמונה הקודמת">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button class="nav next" id="next" aria-label="התמונה הבאה">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <div class="progress" id="progress"><span></span></div>
+      </div>
+
+      <div class="thumbs" id="thumbs" aria-label="בחירת תמונה"></div>
+    </section>
+
+    <div class="content-flow">
+      <!-- פתיח -->
+      <div class="intro-card">
+        שלום לכל ההורים היקרים, סיימנו שבוע חגיגי ומלמד רגע לפני היציאה לחופשת החנוכה – שבוע של היסטוריה מרגשת, חידות ותחנות חג, טקסים וסופגניות מתוקות.
+      </div>
+
+      <!-- מה עשינו ולמדנו השבוע -->
+      <div class="card">
+        <div class="card-title blue">
+          <span>✨</span>
+          <span>מה עשינו ולמדנו השבוע?</span>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>כ"ט בנובמבר:</strong> למדנו על הרגע ההיסטורי של כ"ט בנובמבר, צפינו בהצבעה המרגשת באו"ם, שמענו על דאגתו ואחריותו של דוד בן-גוריון, ולסיום יצרנו בעצמנו את שער העיתון של הבוקר שלאחר ההכרזה.</li>
+          <li><strong>חנוכה – מקבי או מכבי? 🔍:</strong> עסקנו בסיפור חג החנוכה ובסיפור שמאחורי המילים "מקבי" או "מכבי". ערכנו פעילות חווייתית בתחנות סביב החג, כשהמטרה של התלמידים הייתה לפצח יחד את הקוד לתיבת האוצר!</li>
+          <li><strong>שפה:</strong> ערכנו מיפוי בשפה כהיערכות לקראת <strong>מבחן תנופה</strong> שמתקרב אלינו.</li>
+          <li><strong>יום חמישי החגיגי 🍩:</strong> צפינו ב<strong>טקס כ"ט בנובמבר</strong> בהובלת תלמידי שכבת ח' (מרוץ הסתיו נדחה עקב מזג האוויר וייערך במועד חלופי בהמשך השנה). בהמשך צפינו בהצגת חנוכה מקסימה של תלמידי שכבת ה', וקינחנו בסופגניות טעימות!</li>
+        </ul>
+      </div>
+
+      <!-- עדכונים -->
+      <div class="card" style="border-right: 5px solid #ea580c;">
+        <div class="card-title orange">
+          <span>📢</span>
+          <span>עדכונים</span>
+        </div>
+        <ul class="bullet-list">
+          <li>
+            <strong>משימה במתמטיקה 📐:</strong> תרגול במתמטיקה הוא חשוב ומהותי בתהליך הלמידה. אנא מכם, עברו עם התלמידים על החוברות במהלך החופש וסייעו להם לתרגל את הנלמד. רוב התרגול נערך בכיתה, ועל התלמידים להמשיך ולתרגל גם בבית בעמודים:
+            <ul class="sub-list">
+              <li><strong>כפל וחילוק:</strong> עמ' 24–29</li>
+              <li><strong>מספרים בתחום המיליון:</strong> עד עמ' 28</li>
+              <li><strong>שברים פשוטים:</strong> עמ' 20–25</li>
+            </ul>
+          </li>
+          <li><strong>מדעים – שבוע החלל 🚀:</strong> לכבוד שבוע החלל אנו מזמינים אתכם להכין דגמים בסימן החלל (נשלח פלאייר מפורט בנושא).</li>
+          <li><strong>שיחות הורים:</strong> תזכורת – בתאריכים <strong>14.12</strong> ו-<strong>16.12</strong> יתקיימו שיחות הורים בבית הספר, אשמח לראותכם!</li>
+          <li><strong>פרויקט "ניגונים" 🎶:</strong> בתאריך <strong>21.12.26</strong> יתקיימו שיעורים פתוחים במסגרת פרויקט "ניגונים".</li>
+          <li><strong>חזרה לשגרה:</strong> חוזרים ללימודים לאחר החופשה ביום ראשון, ה-<strong>13.12.26</strong>.</li>
+        </ul>
+      </div>
+
+      <!-- יצירת קשר ושעות מענה -->
+      <div class="card" style="border-right: 5px solid #0284c7;">
+        <div class="card-title blue" style="margin-bottom: 8px;">
+          <span>📞</span>
+          <span>יצירת קשר ושעות מענה</span>
+        </div>
+        <ul class="bullet-list">
+          <li><strong>שיחות טלפון:</strong> בימי הפעילות מתום יום הלימודים ועד השעה 16:00.</li>
+          <li><strong>וואטסאפ:</strong> ניתן לשלוח הודעה תמיד ואחזור אליכם כשאפנה.</li>
+          <li><strong>ימי רביעי:</strong> אינני נוכחת בבית הספר. לנושאים דחופים ניתן לפנות למורה המלמד בכיתה או לכתוב לי ואטפל בכך למחרת.</li>
+        </ul>
+      </div>
+
+      <!-- חתימה -->
+      <div class="signature-card">
+        חג שמח וחופשה מהנה! ✨<br>
+        שיהיה לכולנו סוף שבוע נעים, רגוע ושבת שלום! 🌿<br>
+        שלכם, סיון
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stage = document.getElementById('stage');
+      const track = document.getElementById('track');
+      const slides = [...track.children];
+      const caption = document.getElementById('caption');
+      const count = document.getElementById('count');
+      const progress = document.getElementById('progress');
+      const thumbsEl = document.getElementById('thumbs');
+      const N = slides.length;
+      const AUTO_MS = 4500;
+      let idx = 0;
+
+      // תמונות קטנות (thumbs/N.jpg) - נטענות מהר, במקום להוריד את כל התמונות הגדולות
+      const thumbs = slides.map((s, i) => {
+        const b = document.createElement('button');
+        b.className = 'thumb';
+        b.type = 'button';
+        b.setAttribute('aria-label', `תמונה ${i + 1}`);
+        const im = document.createElement('img');
+        im.src = `thumbs/${i + 1}.jpg`;
+        im.alt = '';
+        b.appendChild(im);
+        b.addEventListener('click', () => { stopAuto(); go(i); });
+        thumbsEl.appendChild(b);
+        return b;
+      });
+
+      function preload(i) {
+        for (const j of [i - 1, i, i + 1, i + 2]) {
+          const img = slides[(j + N) % N].querySelector('img');
+          if (img.loading === 'lazy') img.loading = 'eager';
+        }
+      }
+
+      // בדף מימין לשמאל השקופית הבאה נמצאת משמאל, לכן מזיזים את הפס ימינה
+      function go(i) {
+        idx = (i + N) % N;
+        track.style.transform = `translateX(${idx * 100}%)`;
+        slides.forEach((s, j) => s.setAttribute('aria-hidden', j === idx ? 'false' : 'true'));
+        caption.textContent = slides[idx].dataset.cap || '';
+        count.textContent = `${idx + 1} / ${N}`;
+        thumbs.forEach((t, j) => t.setAttribute('aria-current', j === idx ? 'true' : 'false'));
+        // גלילת פס התמונות הקטנות כך שהנוכחית במרכז (בלי לגלול את הדף עצמו)
+        const sr = thumbsEl.getBoundingClientRect(), tr = thumbs[idx].getBoundingClientRect();
+        thumbsEl.scrollBy({ left: (tr.left + tr.width / 2) - (sr.left + sr.width / 2), behavior: 'smooth' });
+        preload(idx);
+        if (timer) restartProgress();
+      }
+
+      // ---- מעבר אוטומטי עדין, נעצר לגמרי ברגע שנוגעים בגלריה ----
+      let timer = null;
+      function restartProgress() {
+        progress.classList.remove('run');
+        void progress.offsetWidth;
+        progress.classList.add('run');
+      }
+      function startAuto() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        progress.style.setProperty('--dur', AUTO_MS + 'ms');
+        timer = setInterval(() => { if (!document.hidden) go(idx + 1); }, AUTO_MS);
+        restartProgress();
+      }
+      function stopAuto() {
+        if (!timer) return;
+        clearInterval(timer);
+        timer = null;
+        progress.hidden = true;
+      }
+      stage.addEventListener('pointerdown', stopAuto);
+      thumbsEl.addEventListener('pointerdown', stopAuto);
+      stage.addEventListener('focus', stopAuto);
+
+      document.getElementById('prev').addEventListener('click', () => { stopAuto(); go(idx - 1); });
+      document.getElementById('next').addEventListener('click', () => { stopAuto(); go(idx + 1); });
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { go(idx + 1); e.preventDefault(); }       // RTL: שמאלה = הבאה
+        else if (e.key === 'ArrowRight') { go(idx - 1); e.preventDefault(); }
+        else if (e.key === 'Enter') slides[idx].querySelector('img').click();
+      });
+
+      // ---- החלקה באצבע: התמונה זזה עם האצבע ----
+      let sx = null, sy = 0, dx = 0, horiz = null, swiped = false;
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; horiz = null;
+      }, { passive: true });
+      stage.addEventListener('touchmove', (e) => {
+        if (sx === null) return;
+        const mx = e.touches[0].clientX - sx, my = e.touches[0].clientY - sy;
+        if (horiz === null) {
+          if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+          horiz = Math.abs(mx) > Math.abs(my);
+          if (horiz) track.style.transition = 'none';
+        }
+        if (!horiz) return;
+        dx = mx;
+        track.style.transform = `translateX(calc(${idx * 100}% + ${dx}px))`;
+      }, { passive: true });
+      stage.addEventListener('touchend', () => {
+        if (sx === null) return;
+        sx = null;
+        if (!horiz) return;
+        track.style.transition = '';
+        swiped = true;
+        setTimeout(() => { swiped = false; }, 400);
+        if (Math.abs(dx) > stage.clientWidth * 0.15) go(idx + (dx > 0 ? 1 : -1));   // RTL: ימינה = הבאה
+        else go(idx);
+      });
+      // אחרי החלקה לא פותחים את התמונה בגדול (window רץ לפני מאזין הגלריה של דף הבית)
+      window.addEventListener('click', (e) => {
+        if (swiped && stage.contains(e.target)) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
+
+      go(0);
+      startAuto();
+    })();
+  </script>
+</body>
+</html>
